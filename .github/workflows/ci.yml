@@ -20,6 +20,11 @@ jobs:
           name: npm-lockfile
           path: package-lock.json
           retention-days: 7
+      - name: Review resolved dependency tree
+        run: |
+          echo RELAYBASE_LOCKFILE_BEGIN
+          cat package-lock.json
+          echo RELAYBASE_LOCKFILE_END
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
