@@ -11,11 +11,3 @@ export const chainId = process.env.NEXT_PUBLIC_GNO_CHAIN_ID || 'onyx-1';
 export const registryPath = process.env.NEXT_PUBLIC_REGISTRY_PATH || '';
 export const demoPath = process.env.NEXT_PUBLIC_DEMO_PATH || '';
 export const validRealm = (value: string) => /^gno\.land\/r\/[a-z0-9_]+(?:\/[a-z0-9_]+)+$/.test(value) && value.length <= 200;
-export function transactionGas() {
-  const gasFee = Number(process.env.NEXT_PUBLIC_GAS_FEE);
-  const gasWanted = Number(process.env.NEXT_PUBLIC_GAS_WANTED);
-  if (!Number.isSafeInteger(gasFee) || gasFee <= 0 || !Number.isSafeInteger(gasWanted) || gasWanted <= 0) {
-    throw new Error('Transaction fees and gas limits have not been configured.');
-  }
-  return { gasFee, gasWanted };
-}

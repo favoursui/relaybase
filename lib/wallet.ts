@@ -1,12 +1,12 @@
-import { chainId, registryPath, demoPath, transactionGas, validRealm } from './config';
+import { chainId, registryPath, demoPath, validRealm } from './config';
 import { request, type Challenge, type Session, type Identity } from './api';
 
 type WalletResponse<T> = { status: string; message?: string; data?: T };
 type Account = { address: string; chainId: string };
 type Proof = { signature: { pubKey: { value: string }; signature: string } };
-type Transaction = { messages: { type: string; value: { caller: string; send: string; pkg_path: string; func: string; args: string[] } }[]; gasFee: number; gasWanted: number };
+type Transaction = { messages: { type: string; value: { caller: string; send: string; pkg_path: string; func: string; args: string[] } }[] };
 interface Adena {
-  AddEstablish(name: string): Promise<WalletResponse<unknown>>;
+  AddEstablish(name: string, chainIds?: string | string[]): Promise<WalletResponse<unknown>>;
   GetAccount(): Promise<WalletResponse<Account>>;
   SignArbitrary?(input: { signer: string; data: string }): Promise<WalletResponse<Proof>>;
   DoContract(input: Transaction): Promise<WalletResponse<{ hash?: string }>>;
@@ -23,13 +23,13 @@ function unwrap<T>(response: WalletResponse<T>): T {
 }
 export async function currentAccount() {
   const account = unwrap(await wallet().GetAccount());
-  if (!account.address || account.chainId !== chainId) throw new Error('Switch Adena to ' + chainId + ' and try again.');
+  if (!/^g1[023456789acdefghjklmnpqrstuvwxyz]{38}$/.test(account.address) || account.chainId !== chainId) throw new Error('Switch Adena to ' + chainId + ' and try again.');
   return account;
 }
 export async function login(): Promise<Session> {
   const extension = wallet();
   if (!extension.SignArbitrary) throw new Error('This Adena version does not support arbitrary message signing. Update your wallet.');
-  const connected = await extension.AddEstablish('Relaybase');
+  const connected = await extension.AddEstablish('Relaybase', chainId);
   if (connected.status !== 'success') throw new Error(connected.message || 'Wallet connection was not approved.');
   const account = await currentAccount();
   const challenge = await request<Challenge>('/auth/challenge', { method: 'POST', body: { address: account.address } });
@@ -50,7 +50,7 @@ export async function callRealm(identity: Identity, method: RegistryMethod | 'Em
   if (account.address !== identity.address || account.chainId !== identity.chainId) throw new Error('Wallet changed. Sign in again.');
   const result = unwrap(await wallet().DoContract({
     messages: [{ type: '/vm.m_call', value: { caller: account.address, send: '', pkg_path: path, func: method, args } }],
-    ...transactionGas(),
   }));
-  return result.hash || null;
+  if (typeof result.hash !== 'string' || !result.hash) throw new Error('Wallet returned no transaction hash. Check your wallet history before retrying.');
+  return result.hash;
 }
