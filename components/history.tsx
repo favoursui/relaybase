@@ -54,6 +54,30 @@ function Inspector({
     </dialog>
   );
 }
+function ProjectFilter({
+  session,
+  revision,
+  project,
+  onSelect,
+}: {
+  session: Session;
+  revision: number;
+  project: Project | null;
+  onSelect(project: Project | null): void;
+}) {
+  return (
+    <details className="scope-filter">
+      <summary>{project?.name ?? "All projects"}</summary>
+      <button onClick={() => onSelect(null)}>All projects</button>
+      <ProjectPicker
+        session={session}
+        revision={revision}
+        selected={project?.id}
+        onSelect={onSelect}
+      />
+    </details>
+  );
+}
 export function Events({
   session,
   revision,
@@ -71,26 +95,15 @@ export function Events({
       title="Matched events"
       description="Only events matched to deliveries visible to your wallet."
     >
-      <details className="scope-filter">
-        <summary>{project?.name ?? "All projects"}</summary>
-        <button
-          onClick={() => {
-            setProject(null);
-            setEvent(null);
-          }}
-        >
-          All projects
-        </button>
-        <ProjectPicker
-          session={session}
-          revision={revision}
-          onSelect={(p) => {
-            setProject(p);
-            setEvent(null);
-          }}
-          selected={project?.id}
-        />
-      </details>
+      <ProjectFilter
+        session={session}
+        revision={revision}
+        project={project}
+        onSelect={(p) => {
+          setProject(p);
+          setEvent(null);
+        }}
+      />
       <Paginated<ChainEvent>
         key={path}
         path={path}
@@ -160,11 +173,24 @@ export function Deliveries({
   refresh: () => void;
 }) {
   const [status, setStatus] = useState("");
+  const [project, setProject] = useState<Project | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const path = status ? "/deliveries?status=" + status : "/deliveries";
+  const filters = new URLSearchParams();
+  if (project) filters.set("projectId", project.id);
+  if (status) filters.set("status", status);
+  const path = filters.size ? "/deliveries?" + filters : "/deliveries";
   return (
     <>
       <Panel title="Delivery history">
+        <ProjectFilter
+          session={session}
+          revision={revision}
+          project={project}
+          onSelect={(p) => {
+            setProject(p);
+            setSelected(null);
+          }}
+        />
         <label className="filter">
           Filter status
           <select
@@ -265,6 +291,16 @@ function DeliveryDetail({
           <>
             <p className="mono">{id}</p>
             <Status value={data.status} />
+            <dl className="details">
+              <dt>Monitor ID</dt>
+              <dd className="mono">{data.endpoint.monitorId}</dd>
+              {data.status === "RETRYING" && (
+                <>
+                  <dt>Next retry</dt>
+                  <dd><time dateTime={data.nextAttemptAt}>{date(data.nextAttemptAt)}</time></dd>
+                </>
+              )}
+            </dl>
             <CodeBlock
               title="Webhook payload"
               lang="json"

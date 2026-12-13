@@ -8,7 +8,7 @@ export interface Project { id: string; ownerAddress: string; name: string; oncha
 export interface Monitor { id: string; projectId: string; onchainId: string; realmPath: string; eventType: string; version: number; status: 'ACTIVE' | 'PAUSED' | 'DELETED' }
 export interface ChainEvent { id: string; chainId: string; eventIndex: number; txHash: string; blockHeight: string; realmPath: string; eventType: string; attributes: unknown; observedAt: string }
 export type DeliveryStatus = 'PENDING' | 'PROCESSING' | 'RETRYING' | 'SUCCEEDED' | 'FAILED' | 'CANCELED';
-export interface Delivery { id: string; status: DeliveryStatus; attemptCount: number; event: ChainEvent; createdAt: string; replayOfId: string | null }
+export interface Delivery { id: string; status: DeliveryStatus; attemptCount: number; event: ChainEvent; createdAt: string; replayOfId: string | null; endpoint: { monitorId: string }; nextAttemptAt: string }
 export interface Attempt { id: string; number: number; responseCode: number | null; errorCode: string | null; durationMs: number | null; startedAt: string }
 export interface Analytics { projects: number; activeMonitors: number; matchedEvents: number; totalDeliveries: number; successRate: number | null; deliveryStatuses: Record<DeliveryStatus, number> }
 export interface Endpoint { id: string; enabled: boolean; updatedAt: string }

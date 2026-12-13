@@ -20,6 +20,7 @@ test('delivery inspector uses the signed wire payload and preserves the decimal 
   const height = '9007199254740993';
   const payload = deliveryPayload({
     id: example.deliveryId, status: 'SUCCEEDED', attemptCount: 1, replayOfId: null, createdAt: '',
+    endpoint: { monitorId: 'monitor-1' }, nextAttemptAt: '2026-01-01T00:00:00Z',
     event: {
       id: example.id, chainId: example.chainId, txHash: example.transactionHash, eventIndex: example.eventIndex,
       realmPath: example.realmPath, eventType: example.eventType, attributes: example.attributes,
