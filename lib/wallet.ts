@@ -1,14 +1,14 @@
 import { chainId, registryPath, demoPath, validRealm } from './config';
 import { request, type Challenge, type Session, type Identity } from './api';
 
-type WalletResponse<T> = { status: string; message?: string; data?: T };
+type WalletResponse<T> = { status: string; type?: string; message?: string; data?: T };
 type Account = { address: string; chainId: string };
 type Proof = { signature: { pubKey: { value: string }; signature: string } };
 type Transaction = { messages: { type: string; value: { caller: string; send: string; pkg_path: string; func: string; args: string[] } }[] };
 interface Adena {
   AddEstablish(name: string, chainIds?: string | string[]): Promise<WalletResponse<unknown>>;
   GetAccount(): Promise<WalletResponse<Account>>;
-  SignArbitrary?(input: { signer: string; data: string }): Promise<WalletResponse<Proof>>;
+  SignArbitrary?(input: { signer: string; data: string; purpose: string }): Promise<WalletResponse<Proof>>;
   DoContract(input: Transaction): Promise<WalletResponse<{ hash?: string }>>;
 }
 declare global { interface Window { adena?: Adena } }
@@ -29,12 +29,18 @@ export async function currentAccount() {
 export async function login(): Promise<Session> {
   const extension = wallet();
   if (!extension.SignArbitrary) throw new Error('This Adena version does not support arbitrary message signing. Update your wallet.');
-  const connected = await extension.AddEstablish('Relaybase', chainId);
-  if (connected.status !== 'success') throw new Error(connected.message || 'Wallet connection was not approved.');
+  try {
+    const connection = await extension.AddEstablish('Relaybase', chainId);
+    if (connection.status !== 'success' && connection.type !== 'ALREADY_CONNECTED') {
+      throw new Error(connection.message || 'Wallet connection was not approved.');
+    }
+  } catch (error) {
+    if (!error || typeof error !== 'object' || !('type' in error) || error.type !== 'ALREADY_CONNECTED') throw error;
+  }
   const account = await currentAccount();
   const challenge = await request<Challenge>('/auth/challenge', { method: 'POST', body: { address: account.address } });
   if (challenge.chainId !== account.chainId) throw new Error('Wallet and backend networks do not match.');
-  const proof = unwrap(await extension.SignArbitrary({ signer: account.address, data: challenge.message }));
+  const proof = unwrap(await extension.SignArbitrary({ signer: account.address, data: challenge.message, purpose: 'auth/SignIn' }));
   const after = await currentAccount();
   if (after.address !== account.address) throw new Error('Wallet changed during sign-in.');
   const session = await request<Session>('/auth/verify', { method: 'POST', body: { challengeId: challenge.challengeId, publicKey: proof.signature.pubKey.value, signature: proof.signature.signature } });

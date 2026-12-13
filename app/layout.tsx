@@ -1,9 +1,23 @@
-import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
-import './globals.css';
+import type { Metadata } from "next";
+import { Providers } from "@/components/providers";
+import "./globals.css";
 
-export const metadata: Metadata = { title: 'Relaybase', description: 'On-chain events. Delivered anywhere.' };
-
-export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="en"><body>{children}</body></html>;
+export const metadata: Metadata = {
+  title: "Relaybase · On-chain events. Delivered anywhere.",
+  description:
+    "Monitor Gno.land events and deliver signed webhooks to your applications.",
+  icons: { icon: "/favicon.svg" },
+};
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="en" className="dark" suppressHydrationWarning>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
+    </html>
+  );
 }

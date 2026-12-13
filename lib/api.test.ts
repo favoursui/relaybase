@@ -12,3 +12,19 @@ test('rejects placeholder or malformed realm paths', () => {
   assert.equal(validRealm('https://example.com'), false);
   assert.equal(validRealm('gno.land/r/example/demo'), true);
 });
+
+test('delivery inspector uses the signed wire payload and preserves the decimal block height', async () => {
+  const { deliveryPayload } = await import('./api');
+  const { PAYLOAD } = await import('./snippets');
+  const example = JSON.parse(PAYLOAD);
+  const height = '9007199254740993';
+  const payload = deliveryPayload({
+    id: example.deliveryId, status: 'SUCCEEDED', attemptCount: 1, replayOfId: null, createdAt: '',
+    event: {
+      id: example.id, chainId: example.chainId, txHash: example.transactionHash, eventIndex: example.eventIndex,
+      realmPath: example.realmPath, eventType: example.eventType, attributes: example.attributes,
+      blockHeight: height, observedAt: '',
+    },
+  });
+  assert.deepEqual(payload, { ...example, blockHeight: height });
+});

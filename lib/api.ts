@@ -4,9 +4,9 @@ export interface Page<T> { items: T[]; nextCursor: string | null }
 export interface Identity { address: string; chainId: string }
 export interface Session extends Identity { accessToken: string; expiresAt: string; tokenType: string }
 export interface Challenge { challengeId: string; chainId: string; message: string; expiresAt: string }
-export interface Project { id: string; name: string; onchainId: string; registryPath: string; active: boolean; _count: { monitors: number } }
+export interface Project { id: string; ownerAddress: string; name: string; onchainId: string; registryPath: string; active: boolean; _count: { monitors: number } }
 export interface Monitor { id: string; projectId: string; onchainId: string; realmPath: string; eventType: string; version: number; status: 'ACTIVE' | 'PAUSED' | 'DELETED' }
-export interface ChainEvent { id: string; txHash: string; blockHeight: string; realmPath: string; eventType: string; attributes: unknown; observedAt: string }
+export interface ChainEvent { id: string; chainId: string; eventIndex: number; txHash: string; blockHeight: string; realmPath: string; eventType: string; attributes: unknown; observedAt: string }
 export type DeliveryStatus = 'PENDING' | 'PROCESSING' | 'RETRYING' | 'SUCCEEDED' | 'FAILED' | 'CANCELED';
 export interface Delivery { id: string; status: DeliveryStatus; attemptCount: number; event: ChainEvent; createdAt: string; replayOfId: string | null }
 export interface Attempt { id: string; number: number; responseCode: number | null; errorCode: string | null; durationMs: number | null; startedAt: string }
@@ -45,3 +45,18 @@ export function listPath(path: string, cursor?: string | null, filters: Record<s
 
 export const projectPath = (id: string) => '/projects/' + encodeURIComponent(id);
 export const webhookPath = (project: string, monitor: string) => projectPath(project) + '/monitors/' + encodeURIComponent(monitor) + '/webhook';
+
+export function deliveryPayload(delivery: Delivery) {
+  const e = delivery.event;
+  return {
+    id: e.id,
+    deliveryId: delivery.id,
+    chainId: e.chainId,
+    transactionHash: e.txHash,
+    eventIndex: e.eventIndex,
+    blockHeight: e.blockHeight,
+    realmPath: e.realmPath,
+    eventType: e.eventType,
+    attributes: e.attributes,
+  };
+}
