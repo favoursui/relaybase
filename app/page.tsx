@@ -35,8 +35,8 @@ function FlowVisual() {
           relay · {chainId}
         </span>
       </div>
-      <div className="grid grid-cols-[1fr_120px_1fr] items-center gap-0 p-5 sm:grid-cols-[1fr_180px_1fr]">
-        <ul className="space-y-3">
+      <div className="grid grid-cols-[1fr_96px_1fr] items-center p-3 sm:grid-cols-[1fr_144px_1.2fr] sm:p-5">
+        <ul className="min-w-0 space-y-3">
           {left.map(([t, r]) => (
             <li key={t} className="rounded-sm border bg-background px-3 py-2">
               <p className="font-mono text-[11px] text-primary">{t}</p>
@@ -46,37 +46,38 @@ function FlowVisual() {
             </li>
           ))}
         </ul>
-        <svg viewBox="0 0 180 180" className="h-[180px] w-full" aria-hidden>
-          {[30, 90, 150].map((y) => (
-            <path
-              key={`l${y}`}
-              d={`M0 ${y} C 50 ${y}, 50 90, 78 90`}
-              fill="none"
-              className="stroke-border"
-              strokeWidth="1"
-            />
-          ))}
-          {[30, 90, 150].map((y) => (
-            <path
-              key={`r${y}`}
-              d={`M102 90 C 130 90, 130 ${y}, 180 ${y}`}
-              fill="none"
-              className="stroke-primary animate-flow"
-              strokeWidth="1"
-              strokeDasharray="3 5"
-            />
-          ))}
-          <rect
-            x="74"
-            y="72"
-            width="32"
-            height="36"
-            rx="4"
-            className="fill-foreground"
-          />
-          <circle cx="90" cy="90" r="3" className="fill-primary" />
-        </svg>
-        <ul className="space-y-3">
+        <div className="relative grid h-[180px] place-items-center">
+          <svg
+            viewBox="0 0 180 180"
+            preserveAspectRatio="none"
+            className="absolute inset-0 size-full"
+            fill="none"
+            aria-hidden
+          >
+            {[30, 90, 150].map((y) => (
+              <path
+                key={`l${y}`}
+                d={`M0 ${y} C 50 ${y}, 50 90, 78 90`}
+                className="stroke-border"
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
+            {[44, 90, 136].map((y) => (
+              <path
+                key={`r${y}`}
+                d={`M102 90 C 130 90, 130 ${y}, 180 ${y}`}
+                className="stroke-primary animate-flow"
+                strokeDasharray="3 5"
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
+          </svg>
+          <div className="relative rounded-md ring-1 ring-primary/40">
+            <Logo size={48} />
+            <span className="sr-only">Relaybase</span>
+          </div>
+        </div>
+        <ul className="min-w-0 space-y-3">
           {right.map((u) => (
             <li
               key={u}
