@@ -299,6 +299,12 @@
 .compact .side {
   width: 54px;
 }
+@media (min-width: 761px) {
+  .compact .brand {
+    justify-content: center;
+    padding-inline: 0;
+  }
+}
 .compact .side span,
 .compact .nav-group p,
 .compact .network {

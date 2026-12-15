@@ -3,14 +3,14 @@ import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { Check, Copy } from "lucide-react";
 
-export function Logo({ className = "size-5" }: { className?: string }) {
+export function Logo({ size = 28 }: { size?: number }) {
   return (
     <Image
-      src="/favicon.svg"
+      src="/relaybase-icon.png"
       alt=""
-      width={20}
-      height={20}
-      className={className}
+      width={size}
+      height={size}
+      className="shrink-0 rounded-md"
       loading="eager"
       unoptimized
     />

@@ -285,7 +285,7 @@ export default function Landing() {
       </section>
 
       <footer className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-8 text-xs text-muted-foreground">
-        <Logo className="size-4" />
+        <Logo size={24} />
         <span>© 2026 Relaybase</span>
         <Link href="/docs" className="ml-auto hover:text-foreground">
           Documentation
