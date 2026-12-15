@@ -1,28 +1,19 @@
 "use client";
+import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { Check, Copy } from "lucide-react";
 
 export function Logo({ className = "size-5" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden>
-      <rect
-        x="1"
-        y="1"
-        width="22"
-        height="22"
-        rx="5"
-        className="fill-foreground"
-      />
-      <path
-        d="M7 7h6a3 3 0 0 1 0 6H7zM7 13v4M12 13l4 4"
-        className="stroke-background"
-        strokeWidth="2"
-        fill="none"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="17" cy="7" r="1.6" className="fill-primary" />
-    </svg>
+    <Image
+      src="/favicon.svg"
+      alt=""
+      width={20}
+      height={20}
+      className={className}
+      loading="eager"
+      unoptimized
+    />
   );
 }
 export function CopyButton({ value }: { value: string }) {
