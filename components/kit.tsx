@@ -6,11 +6,11 @@ import { Check, Copy } from "lucide-react";
 export function Logo({ size = 28 }: { size?: number }) {
   return (
     <Image
-      src="/relaybase-icon.png"
+      src="/relaybase-logo.svg"
       alt=""
       width={size}
       height={size}
-      className="shrink-0 rounded-md"
+      className="shrink-0"
       loading="eager"
       unoptimized
     />

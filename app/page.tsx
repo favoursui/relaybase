@@ -72,7 +72,7 @@ function FlowVisual() {
               />
             ))}
           </svg>
-          <div className="relative rounded-md ring-1 ring-primary/40">
+          <div className="relative rounded-full bg-card">
             <Logo size={48} />
             <span className="sr-only">Relaybase</span>
           </div>
