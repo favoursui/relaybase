@@ -6,7 +6,6 @@ export const metadata: Metadata = {
   title: "Relaybase · On-chain events. Delivered anywhere.",
   description:
     "Monitor Gno.land events and deliver signed webhooks to your applications.",
-  icons: { icon: "/relaybase-icon.png" },
 };
 export default function RootLayout({
   children,
