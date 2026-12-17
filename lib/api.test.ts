@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { listPath, webhookPath } from './api';
+import { ApiError, listPath, request, webhookPath } from './api';
 import { validRealm } from './config';
+
+test('reports a missing or blocked sign-in response without reading ok', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => undefined);
+  await assert.rejects(request('/auth/challenge'), { name: 'Error', status: 0, message: /No response from the Relaybase API/ });
+  fetch.mock.mockImplementation(async () => { throw new TypeError('Failed to fetch'); });
+  await assert.rejects(request('/auth/challenge'), (e: unknown) => e instanceof ApiError && e.status === 0 && /reach the Relaybase API/.test(e.message));
+});
 
 test('encodes filters and cursor without changing the route', () => {
   assert.equal(listPath('/events', 'a&b', { projectId: 'c/d' }), '/events?limit=25&projectId=c%2Fd&cursor=a%26b');

@@ -28,7 +28,11 @@ export async function request<T>(path: string, options: { token?: string; method
   const response = await fetch(apiOrigin() + '/api/v1' + path, {
     method: options.method ?? 'GET', headers, body: options.body === undefined ? undefined : JSON.stringify(options.body),
     cache: 'no-store', credentials: 'omit', redirect: 'error', signal: options.signal,
+  }).catch((error: unknown) => {
+    if (options.signal?.aborted || !(error instanceof TypeError)) throw error;
+    throw new ApiError(0, 'Could not reach the Relaybase API. Check your connection and try again.');
   });
+  if (!response) throw new ApiError(0, 'No response from the Relaybase API. Please try again.');
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null);
     const message = body && typeof body === 'object' && 'message' in body && typeof body.message === 'string' ? body.message : 'Request failed (' + response.status + ')';
